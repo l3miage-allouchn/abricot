@@ -66,6 +66,8 @@ export type Project = {
   members: ProjectMember[];
   // Présents selon la route appelée
   tasks?: Task[];
-  // Rôle de l'utilisateur connecté, renvoyé par GET /projects/:id
+  // Nombre de tâches, renvoyé par GET /projects/:id
+  _count?: { tasks: number };
+  // Rôle de l'utilisateur connecté, renvoyé par GET /projects et GET /projects/:id
   userRole?: Role;
 };
