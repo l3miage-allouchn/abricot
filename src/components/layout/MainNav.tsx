@@ -43,7 +43,7 @@ export default function MainNav() {
                   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-dark",
                   isActive
                     ? "bg-grey-950 text-white"
-                    : "bg-white text-brand-dark hover:bg-grey-950 hover:text-white",
+                    : "bg-white text-brand-text hover:bg-grey-950 hover:text-white",
                 )}
               >
                 {/* Icônes décoratives (alt vide) : le texte du lien suffit */}

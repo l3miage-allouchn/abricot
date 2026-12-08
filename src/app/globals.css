@@ -5,6 +5,9 @@
   --color-brand: #ff8b42;
   --color-brand-dark: #d3590b;
   --color-brand-light: #ffe8d9;
+  /* Accessibilité : #D3590B n'atteint que 4:1 sur blanc. Cette teinte plus foncée
+     (5,4:1 sur blanc, 4,6:1 sur brand-light) est utilisée pour les textes orange. */
+  --color-brand-text: #b54708;
 
   --color-grey-50: #f9fafb;
   --color-grey-100: #f3f4f6;
@@ -16,6 +19,7 @@
 
   --color-error: #ef4444;
   --color-error-light: #ffe0e0;
+  --color-error-text: #c42b2b; /* même raison : #EF4444 n'atteint que 3,8:1 */
   --color-success: #27ae60;
   --color-success-light: #f1fff7;
   --color-warning: #e08d00;
@@ -34,4 +38,9 @@ body {
   font-family: var(--font-body);
   color: var(--color-grey-950);
   background-color: var(--color-grey-50);
+}
+
+/* Fond assombri derrière les modales <dialog> */
+dialog::backdrop {
+  background-color: rgb(15 15 15 / 0.4);
 }

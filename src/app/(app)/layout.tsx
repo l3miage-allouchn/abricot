@@ -1,12 +1,15 @@
 import Footer from "@/components/layout/Footer";
 import Header from "@/components/layout/Header";
+import { getInitials } from "@/lib/format";
+import { getCurrentUser } from "@/lib/session";
 
 // Layout commun à toutes les pages accessibles une fois connecté
-export default function AppLayout({ children }: LayoutProps<"/">) {
+export default async function AppLayout({ children }: LayoutProps<"/">) {
+  const user = await getCurrentUser();
+
   return (
     <>
-      {/* Temporaire : les initiales viendront de l'utilisateur connecté (étape 6) */}
-      <Header userInitials="AD" />
+      <Header userInitials={getInitials(user)} />
       <main id="contenu" className="flex-1">
         {children}
       </main>

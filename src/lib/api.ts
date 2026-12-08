@@ -1,8 +1,6 @@
 import { cookies } from "next/headers";
+import { AUTH_COOKIE } from "@/lib/constants";
 import type { ApiResponse, FieldError } from "@/types/api";
-
-// Nom du cookie httpOnly qui contient le token JWT
-export const AUTH_COOKIE = "abricot_token";
 
 // Erreur renvoyée par l'API, avec le code HTTP et le détail par champ si disponible
 export class ApiError extends Error {
