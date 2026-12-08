@@ -28,7 +28,7 @@ export default function MainNav() {
 
   return (
     <nav aria-label="Menu principal">
-      <ul className="flex gap-4">
+      <ul className="grid grid-cols-2 gap-2 md:flex md:gap-4">
         {NAV_ITEMS.map((item) => {
           // "/projects/123" doit aussi activer l'entrée "Projets"
           const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
@@ -39,7 +39,9 @@ export default function MainNav() {
                 href={item.href}
                 aria-current={isActive ? "page" : undefined}
                 className={clsx(
-                  "group flex w-62 items-center justify-center gap-4 rounded-[10px] py-[27px] transition-colors",
+                  // Mobile : boutons compacts sur toute la largeur ; desktop : dimensions de la maquette
+                  "group flex w-full items-center justify-center gap-3 rounded-[10px] py-3 text-sm transition-colors",
+                  "md:w-auto md:gap-4 md:px-8 md:py-[27px] md:text-base lg:w-62",
                   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-dark",
                   isActive
                     ? "bg-grey-950 text-white"
