@@ -22,7 +22,11 @@ export const metadata: Metadata = { title: "Projet" };
 async function getProject(id: string): Promise<Project | null> {
   try {
     const { project } = await apiRequest<{ project: Project }>(`/projects/${id}`);
-    return project;
+    // L'API accepte d'ajouter le propriétaire comme contributeur : on évite de l'afficher deux fois
+    return {
+      ...project,
+      members: project.members.filter((member) => member.user.id !== project.ownerId),
+    };
   } catch (error) {
     if (error instanceof ApiError && error.status === 403) return null;
     if (error instanceof ApiError && (error.status === 404 || error.status === 400)) notFound();
@@ -102,7 +106,10 @@ export default async function ProjectPage({ params, searchParams }: PageProps<"/
       >
         <h2 id="contributors-title" className="flex items-baseline gap-2 text-lg text-grey-950">
           {/* grey-800 : le gris clair n'atteint pas 4,5:1 sur le fond grey-100 du bandeau */}
-          Contributeurs <span className="text-base text-grey-800">{members.length} personnes</span>
+          Contributeurs{" "}
+          <span className="text-base text-grey-800">
+            {members.length} personne{members.length > 1 ? "s" : ""}
+          </span>
         </h2>
         <ul className="flex flex-wrap items-center gap-2">
           <li className="flex items-center gap-1">

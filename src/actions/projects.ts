@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { ApiError, apiRequest } from "@/lib/api";
 import { apiErrorToFormState, getFormValues, type FormState } from "@/lib/form";
+import { getCurrentUser } from "@/lib/session";
 import { emailSchema } from "@/lib/validation";
 import type { Project, User } from "@/types/api";
 
@@ -44,6 +45,17 @@ export async function createProject(_prev: FormState, formData: FormData): Promi
   const invalidEmail = contributors.find((email) => !emailSchema.safeParse(email).success);
   if (invalidEmail) {
     return { fieldErrors: { contributors: [`Adresse e-mail invalide : ${invalidEmail}`] }, values };
+  }
+
+  // Le créateur est déjà propriétaire : l'ajouter aussi comme contributeur créerait un doublon
+  const currentUser = await getCurrentUser();
+  if (contributors.includes(currentUser.email.toLowerCase())) {
+    return {
+      fieldErrors: {
+        contributors: ["Vous êtes déjà propriétaire du projet : inutile d'ajouter votre e-mail"],
+      },
+      values,
+    };
   }
 
   let projectId: string;
@@ -110,10 +122,20 @@ export async function addContributor(
     return { fieldErrors: z.flattenError(parsed.error).fieldErrors, values };
   }
 
+  const email = parsed.data.email.toLowerCase();
   try {
+    // L'API ne refuse pas le propriétaire ni un membre existant : on le vérifie avant l'ajout
+    const { project } = await apiRequest<{ project: Project }>(`/projects/${projectId}`);
+    const memberEmails = [project.owner, ...project.members.map((member) => member.user)].map(
+      (user) => user.email.toLowerCase(),
+    );
+    if (memberEmails.includes(email)) {
+      return { fieldErrors: { email: ["Cette personne fait déjà partie du projet"] }, values };
+    }
+
     await apiRequest(`/projects/${projectId}/contributors`, {
       method: "POST",
-      body: { email: parsed.data.email.toLowerCase(), role: "CONTRIBUTOR" },
+      body: { email, role: "CONTRIBUTOR" },
     });
   } catch (error) {
     if (error instanceof ApiError) return apiErrorToFormState(error, values);
