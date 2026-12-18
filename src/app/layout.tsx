@@ -25,7 +25,13 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="fr" className={`${inter.variable} ${manrope.variable} h-full antialiased`}>
+    // suppressHydrationWarning : certaines extensions de navigateur ajoutent des attributs à <html>
+    // avant le chargement de React. Ne s'applique qu'aux attributs de cette balise, pas aux enfants.
+    <html
+      lang="fr"
+      className={`${inter.variable} ${manrope.variable} h-full antialiased`}
+      suppressHydrationWarning
+    >
       <body className="flex min-h-full flex-col">
         <SkipLink />
         {children}
