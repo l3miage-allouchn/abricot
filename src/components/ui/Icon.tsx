@@ -51,6 +51,14 @@ const PATHS = {
   pencil: <path d="m15 5 4 4L8 20H4v-4zM13 7l4 4" />,
   close: <path d="M6 6l12 12M18 6 6 18" />,
   plus: <path d="M12 5v14M5 12h14" />,
+  // Étoile pleine de la maquette (fonctionnalité de génération de tâches)
+  sparkle: (
+    <path
+      d="M12 3c.6 4.5 2.5 6.4 7 7-4.5.6-6.4 2.5-7 7-.6-4.5-2.5-6.4-7-7 4.5-.6 6.4-2.5 7-7z"
+      fill="currentColor"
+      stroke="none"
+    />
+  ),
 };
 
 export type IconName = keyof typeof PATHS;

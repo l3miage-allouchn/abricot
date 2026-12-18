@@ -151,5 +151,6 @@ src/
 - **Mon compte** : deux formulaires (informations, mot de passe), car l'API exige le mot de passe actuel pour en définir un nouveau.
 - **Tâches** : ajout d'un champ « Priorité », nécessaire au tri par urgence demandé par la spécification.
 - **Tableau de bord** : trois vues (Liste, Kanban, Projets), comme l'exige la spécification.
-- **Hors périmètre** : génération automatique de tâches, vue « Calendrier » et « Mot de passe oublié » (non prévus par la spécification ni par l'API).
+- **Génération automatique de tâches** : le bouton « IA » et sa modale sont intégrés comme dans la maquette, mais la génération n'est pas branchée (exclue de l'étape d'intégration, et sans route prévue par l'API). L'envoi affiche un message d'information.
+- **Hors périmètre** : vue « Calendrier » et « Mot de passe oublié » (non prévus par la spécification ni par l'API).
 - **Ajouts** : page 404, versions mobile et tablette (absentes de la maquette).

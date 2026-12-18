@@ -7,7 +7,7 @@ type ModalProps = {
   triggerLabel: ReactNode;
   triggerAriaLabel?: string; // libellé précis quand plusieurs boutons identiques existent sur la page
   triggerClassName?: string; // apparence du bouton d'ouverture (bouton plein, lien…)
-  title: string;
+  title: ReactNode;
   // Le contenu reçoit une fonction pour fermer la modale (ex. après un enregistrement réussi)
   children: (close: () => void) => ReactNode;
 };

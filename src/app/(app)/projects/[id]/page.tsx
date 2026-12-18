@@ -14,7 +14,7 @@ import type { Project, Task } from "@/types/api";
 import EditProjectModal from "./EditProjectModal";
 import TaskFilters from "./TaskFilters";
 import TaskItem from "./TaskItem";
-import { CreateTaskModal } from "./TaskModals";
+import { CreateTaskModal, GenerateTasksModal } from "./TaskModals";
 
 export const metadata: Metadata = { title: "Projet" };
 
@@ -90,7 +90,10 @@ export default async function ProjectPage({ params, searchParams }: PageProps<"/
           </div>
         </div>
         {/* Admins et contributeurs peuvent créer des tâches */}
-        <CreateTaskModal projectId={project.id} members={members} />
+        <div className="flex gap-3">
+          <CreateTaskModal projectId={project.id} members={members} />
+          <GenerateTasksModal />
+        </div>
       </div>
 
       <section
