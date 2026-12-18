@@ -9,6 +9,7 @@ import { STATUS_LABELS, VISIBLE_STATUSES } from "@/lib/tasks";
 type TaskFiltersProps = {
   status?: string;
   query?: string;
+  view?: string; // vue affichée (liste ou calendrier), conservée lors du filtrage
 };
 
 /**
@@ -16,7 +17,7 @@ type TaskFiltersProps = {
  * (?status=TODO&q=api). Le choix d'un statut envoie le formulaire automatiquement ;
  * sans JavaScript, la loupe permet toujours de l'envoyer.
  */
-export default function TaskFilters({ status, query }: TaskFiltersProps) {
+export default function TaskFilters({ status, query, view }: TaskFiltersProps) {
   return (
     <form
       method="get"
@@ -24,6 +25,7 @@ export default function TaskFilters({ status, query }: TaskFiltersProps) {
       aria-label="Filtrer les tâches"
       className="flex flex-col gap-4 sm:flex-row"
     >
+      {view && <input type="hidden" name="view" value={view} />}
       <div className="relative sm:w-[152px]">
         <label htmlFor="filter-status" className="sr-only">
           Statut

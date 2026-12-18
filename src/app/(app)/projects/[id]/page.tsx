@@ -6,6 +6,7 @@ import { buttonStyles } from "@/components/ui/Button";
 import Icon from "@/components/ui/Icon";
 import Tag from "@/components/ui/Tag";
 import UserIcon from "@/components/ui/UserIcon";
+import ViewChips from "@/components/ui/ViewChips";
 import { ApiError, apiRequest } from "@/lib/api";
 import { getDisplayName } from "@/lib/format";
 import { getCurrentUser } from "@/lib/session";
@@ -34,6 +35,34 @@ async function getProject(id: string): Promise<Project | null> {
   }
 }
 
+const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
+// Regroupe les tâches par jour d'échéance (ordre chronologique), les tâches sans échéance à la fin
+function groupByDueDate(tasks: Task[]) {
+  const dayFormat = new Intl.DateTimeFormat("fr-FR", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+  const groups = new Map<string, Task[]>();
+  for (const task of tasks) {
+    const key = task.dueDate ? task.dueDate.slice(0, 10) : "sans-echeance";
+    groups.set(key, [...(groups.get(key) ?? []), task]);
+  }
+  return [...groups.entries()]
+    .sort(([a], [b]) =>
+      a === "sans-echeance" ? 1 : b === "sans-echeance" ? -1 : a.localeCompare(b),
+    )
+    .map(([key, dayTasks]) => ({
+      key,
+      label:
+        key === "sans-echeance" ? "Sans échéance" : capitalize(dayFormat.format(new Date(key))),
+      tasks: dayTasks,
+    }));
+}
+
 // Bouton carré "retour" de la maquette (Icon button)
 function BackLink() {
   return (
@@ -49,8 +78,15 @@ function BackLink() {
 
 export default async function ProjectPage({ params, searchParams }: PageProps<"/projects/[id]">) {
   const { id } = await params;
-  // Critères du filtre, lus dans l'URL (?status=TODO&q=api)
-  const { status, q } = (await searchParams) as { status?: string; q?: string };
+  // Critères du filtre et vue, lus dans l'URL (?status=TODO&q=api&view=calendar)
+  const { status, q, view } = (await searchParams) as {
+    status?: string;
+    q?: string;
+    view?: string;
+  };
+  const isCalendar = view === "calendar";
+  // Filtres actifs uniquement, pour ne pas ajouter de paramètres vides à l'URL
+  const filterQuery = { ...(status && { status }), ...(q && { q }) };
 
   const [project, user] = await Promise.all([getProject(id), getCurrentUser()]);
 
@@ -135,9 +171,27 @@ export default async function ProjectPage({ params, searchParams }: PageProps<"/
             <h2 id="tasks-title" className="text-lg font-semibold text-grey-950">
               Tâches
             </h2>
-            <p className="text-base text-grey-600">Par ordre de priorité</p>
+            <p className="text-base text-grey-600">
+              {isCalendar ? "Par date d'échéance" : "Par ordre de priorité"}
+            </p>
           </div>
-          <TaskFilters status={status} query={q} />
+          <div className="flex flex-col gap-4 xl:flex-row xl:items-center">
+            {/* Les filtres en cours sont conservés quand on change de vue */}
+            <ViewChips
+              label="Affichage des tâches"
+              activeId={isCalendar ? "calendar" : "list"}
+              chips={[
+                { id: "list", label: "Liste", icon: "list", href: { query: filterQuery } },
+                {
+                  id: "calendar",
+                  label: "Calendrier",
+                  icon: "calendar",
+                  href: { query: { ...filterQuery, view: "calendar" } },
+                },
+              ]}
+            />
+            <TaskFilters status={status} query={q} view={isCalendar ? "calendar" : undefined} />
+          </div>
         </div>
 
         {/* aria-live : le nombre de résultats est annoncé après un filtrage */}
@@ -148,6 +202,33 @@ export default async function ProjectPage({ params, searchParams }: PageProps<"/
 
         {visibleTasks.length === 0 ? (
           <p className="text-grey-600">Aucune tâche ne correspond.</p>
+        ) : isCalendar ? (
+          // Vue calendrier : tâches regroupées par jour d'échéance, du plus proche au plus lointain
+          <div className="flex flex-col gap-8 md:px-10">
+            {groupByDueDate(visibleTasks).map(({ key, label, tasks: dayTasks }) => (
+              <section key={key} aria-labelledby={`day-${key}`} className="flex flex-col gap-4">
+                <h3
+                  id={`day-${key}`}
+                  className="flex items-center gap-2 border-b border-grey-200 pb-2 text-base font-semibold text-grey-950"
+                >
+                  <Icon name="calendar" size={16} className="text-brand-text" />
+                  {label}
+                </h3>
+                <ul className="flex flex-col gap-4">
+                  {dayTasks.map((task) => (
+                    <li key={task.id}>
+                      <TaskItem
+                        task={task}
+                        projectId={project.id}
+                        members={members}
+                        currentUser={user}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </div>
         ) : (
           <ul className="flex flex-col gap-4 md:px-10">
             {visibleTasks.map((task) => (

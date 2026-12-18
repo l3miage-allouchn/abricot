@@ -17,6 +17,7 @@ Projet réalisé dans le cadre de la formation OpenClassrooms (cas fictif). Le b
   - non-membre : aucun accès (page « Accès refusé »).
 - **Tâches** : création, modification, suppression, échéance, statut (À faire, En cours, Terminée), priorité, assignation à plusieurs membres, commentaires.
 - **Recherche et filtres** : par statut et par texte sur la page projet, par texte sur le tableau de bord.
+- **Page projet, 2 vues** : liste par ordre de priorité, ou calendrier par date d'échéance.
 - **Tableau de bord**, 3 vues :
   1. tâches assignées, les plus urgentes d'abord ;
   2. Kanban des tâches du mois par statut ;
@@ -152,5 +153,6 @@ src/
 - **Tâches** : ajout d'un champ « Priorité », nécessaire au tri par urgence demandé par la spécification.
 - **Tableau de bord** : trois vues (Liste, Kanban, Projets), comme l'exige la spécification.
 - **Génération automatique de tâches** : le bouton « IA » et sa modale sont intégrés comme dans la maquette, mais la génération n'est pas branchée (exclue de l'étape d'intégration, et sans route prévue par l'API). L'envoi affiche un message d'information.
-- **Hors périmètre** : vue « Calendrier » et « Mot de passe oublié » (non prévus par la spécification ni par l'API).
+- **Vue « Calendrier »** de la page projet : les tâches sont regroupées par jour d'échéance, dans l'ordre chronologique.
+- **Hors périmètre** : « Mot de passe oublié » (non prévu par la spécification ni par l'API).
 - **Ajouts** : page 404, versions mobile et tablette (absentes de la maquette).
