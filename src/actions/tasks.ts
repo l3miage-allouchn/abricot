@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { ApiError, apiRequest } from "@/lib/api";
 import { apiErrorToFormState, getFormValues, type FormState } from "@/lib/form";
+import { getTodayDate } from "@/lib/format";
 import type { Task } from "@/types/api";
 
 const taskSchema = z.object({
@@ -25,6 +26,13 @@ function parseTaskForm(formData: FormData) {
   return { values, parsed };
 }
 
+const PAST_DATE_ERROR = "L'échéance ne peut pas être antérieure à aujourd'hui";
+
+// Les dates "AAAA-MM-JJ" se comparent directement comme du texte
+function isPastDate(date: string): boolean {
+  return date < getTodayDate();
+}
+
 export async function createTask(
   projectId: string,
   _prev: FormState,
@@ -33,6 +41,10 @@ export async function createTask(
   const { values, parsed } = parseTaskForm(formData);
   if (!parsed.success) {
     return { fieldErrors: z.flattenError(parsed.error).fieldErrors, values };
+  }
+  // L'API accepte une échéance passée : on la refuse ici
+  if (isPastDate(parsed.data.dueDate)) {
+    return { fieldErrors: { dueDate: [PAST_DATE_ERROR] }, values };
   }
   const { status, ...taskData } = parsed.data;
 
@@ -66,6 +78,11 @@ export async function updateTask(
   const { values, parsed } = parseTaskForm(formData);
   if (!parsed.success) {
     return { fieldErrors: z.flattenError(parsed.error).fieldErrors, values };
+  }
+  // Une date passée n'est acceptée que si elle n'a pas été changée (tâche déjà en retard)
+  const { dueDate } = parsed.data;
+  if (isPastDate(dueDate) && dueDate !== formData.get("previousDueDate")) {
+    return { fieldErrors: { dueDate: [PAST_DATE_ERROR] }, values };
   }
 
   try {

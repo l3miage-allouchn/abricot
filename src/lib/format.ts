@@ -27,3 +27,9 @@ export function formatDate(isoDate: string): string {
     timeZone: "UTC",
   }).format(new Date(isoDate));
 }
+
+// Date du jour au format des champs date ("2026-12-22"), à l'heure de Paris
+// (même résultat sur le serveur et dans le navigateur)
+export function getTodayDate(): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(new Date());
+}

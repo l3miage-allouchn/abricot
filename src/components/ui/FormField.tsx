@@ -14,6 +14,7 @@ type FormFieldProps = {
   hint?: string; // aide affichée sous le libellé
   placeholder?: string;
   hideLabel?: boolean; // libellé masqué visuellement mais toujours lu par les lecteurs d'écran
+  min?: string; // date minimale proposée par le calendrier (champ date)
 };
 
 // Classes communes aux champs de saisie (réutilisées par les <select> et <textarea>)
@@ -37,6 +38,7 @@ export default function FormField({
   hint,
   placeholder,
   hideLabel = false,
+  min,
 }: FormFieldProps) {
   const inputId = id ?? `field-${name}`;
   const hintId = `${inputId}-hint`;
@@ -78,6 +80,7 @@ export default function FormField({
         <input
           {...commonProps}
           type={type}
+          min={min}
           autoComplete={autoComplete}
           className={clsx(inputStyles, "h-[53px]")}
         />

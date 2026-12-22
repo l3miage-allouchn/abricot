@@ -6,7 +6,7 @@ import Button from "@/components/ui/Button";
 import FormField, { FormMessage, inputStyles } from "@/components/ui/FormField";
 import Icon from "@/components/ui/Icon";
 import type { FormState } from "@/lib/form";
-import { getDisplayName } from "@/lib/format";
+import { getDisplayName, getTodayDate } from "@/lib/format";
 import { PRIORITY_LABELS, STATUS_LABELS, VISIBLE_STATUSES } from "@/lib/tasks";
 import type { Task, TaskPriority, User } from "@/types/api";
 
@@ -70,9 +70,14 @@ export default function TaskForm({ action, members, task, submitLabel, onSuccess
         label="Échéance"
         name="dueDate"
         type="date"
+        min={getTodayDate()}
         defaultValue={values?.dueDate ?? task?.dueDate?.slice(0, 10)}
         errors={state?.fieldErrors?.dueDate}
       />
+      {/* Échéance d'origine : une tâche déjà en retard peut être modifiée sans changer sa date */}
+      {task?.dueDate && (
+        <input type="hidden" name="previousDueDate" value={task.dueDate.slice(0, 10)} />
+      )}
 
       {/* fieldset + legend : regroupe des cases à cocher sous un même intitulé (accessibilité) */}
       <fieldset className="flex flex-col gap-3">
