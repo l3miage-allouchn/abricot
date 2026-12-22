@@ -1,4 +1,5 @@
 import clsx from "clsx";
+import PasswordInput from "@/components/ui/PasswordInput";
 
 type FormFieldProps = {
   id?: string; // à préciser si le même champ apparaît plusieurs fois sur la page
@@ -67,6 +68,12 @@ export default function FormField({
       )}
       {multiline ? (
         <textarea {...commonProps} rows={4} className={clsx(inputStyles, "resize-y py-3")} />
+      ) : type === "password" ? (
+        <PasswordInput
+          {...commonProps}
+          autoComplete={autoComplete}
+          className={clsx(inputStyles, "h-[53px]")}
+        />
       ) : (
         <input
           {...commonProps}
